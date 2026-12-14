@@ -10,3 +10,7 @@ Trial of the Arduino_RouterBridge_ROS pub/sub link on VENTUNO Q.
 The two sides are linked only at runtime by the topic `/stm_sub`.
 Open `ROS2-pub_sub-Trial.code-workspace` in VS Code (Remote-SSH).
 Build/run instructions: see each folder's README.
+
+## One-command start
+    ./run.sh                # flash MCU, build, launch
+    ./run.sh --skip-flash   # MCU already programmed

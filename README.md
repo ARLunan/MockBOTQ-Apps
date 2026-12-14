@@ -1,10 +1,26 @@
-Test Trials of Arduino Apps
+**Test Trials of Arduino Apps using MPU Python/MCU Sketch sample Apps progressing from simple: Blink LED, Motor Driver, to ROS2 pub_sub. **
 
-Tips
-Get FQBN $ arduino-cli core list
+**Tips**  
+Get FQBN $ arduino-cli core list  
+$ arduino-cli core install arduino:zephyr  
+arduino-cli lib install --git-url https://github.com/arduino-libraries/Arduino_RouterBridge_ROS  
+Without a profile, pass the board directly:  
+arduino-cli compile -b arduino:zephyr:ventunoq .  
+arduino-cli upload  -b arduino:zephyr:ventunoq -p <port> .  
 
-From Project Root Directory
+Config and housekeeping
 
+arduino-cli config dump
+arduino-cli config init                 # create a default config file
+arduino-cli cache clean
+arduino-cli sketch new MySketch  
+
+Scripting: add --format json to most commands for machine-readable output. Add --help after any command for its options, for example arduino-cli compile --help.
+
+Profile mode: when you use --profile, arduino-cli installs the exact cores and libraries listed in sketch.yaml. The core install and lib install commands only matter for non-profile builds.
+
+
+Compiling and start : From Project Root Directory  
 Either  
 arduino-cli compile --upload ~/Project-Root-Directory/firmware/sketch  
 \* uses the default profile in sketch.yaml
@@ -33,19 +49,15 @@ profiles:
       &ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;- ArxContainer (0.7.0)  
       &ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;- ArxTypeTraits (0.3.1)  
       &ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;&ensp;- default_profile: default
+      
+Typical File Tree for a sample Package with MPU ROS2 - MCU Sketch 
 
-Project-Root-Directory/  
-├── README.md  
-├── docs/xxx.png  
-├── firmware/  
-│   ├── app.yaml                  # lets arduino-app-cli flash it  
-├── libs/  
-│   │   └── README.md             # put Arduino\_RouterBridge\_ROS/ here|  
- &ensp;&ensp;&ensp;└── sketch/  
- &ensp;&ensp;&ensp;&ensp;&ensp;├── sketch.ino            # main file stays at the root of sketch/  
- ├── sketch.yaml # your profile (fqbn: &ensp;&ensp;&ensp;&ensp;&ensp;arduino:zephyr:ventunoq)  
-   |     &ensp;&ensp;&ensp;&ensp;└── src/  
-   │           &ensp;&ensp;&ensp;&ensp;├── driver.h          # HC-SR04  
-      &ensp;&ensp;&ensp;&ensp;driver
-   │           └── driver4.cpp  
-   └── ros2_ws/src/ros2-package/   # ROS 2 package (unchanged)
+It includes a run.sh script that launch "does everything" in one command. It's at the root of ROS2-pub\_sub\-Trial/  
+./run.sh --skip-flash     # MCU already programmed, saves the compile/upload time  
+./run.sh --skip-build     # skip colcon
+DELAY=5.0 ./run.sh        # seconds between arduino\_proxy and stm\_sub
+ROS_SETUP=/opt/ros/<distro>/setup.bash ./run.sh
+
+![Project File Tree](ROS2-pub_sub-Trial_file_tree.png)
+
+
