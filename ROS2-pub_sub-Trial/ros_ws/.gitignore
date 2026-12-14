@@ -2,3 +2,6 @@
 build/
 install/
 log/
+
+# third-party package cloned by run.sh (has its own .git)
+src/arduino_router_ros/
