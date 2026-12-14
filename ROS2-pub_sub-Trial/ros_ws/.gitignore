@@ -1,0 +1,4 @@
+# colcon output (workspace now lives inside the MockBOTQ-Apps repo)
+build/
+install/
+log/

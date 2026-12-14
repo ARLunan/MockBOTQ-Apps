@@ -1,0 +1,23 @@
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
+
+# Created by arduino-app-cli (matches in every project)
+.cache/
+
+# Runtime data in each project folder, e.g. MockBOTQ-Apps/my-app/data/
+*/data/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Local secrets
+.env
+
+# Editor and OS clutter
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

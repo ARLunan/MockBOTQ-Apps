@@ -1,0 +1,6 @@
+{
+  "folders": [
+    { "name": "MCU sketch (q_ros_str)", "path": "q_ros_str" },
+    { "name": "ROS 2 package (ros_ws/src)", "path": "ros_ws/src" }
+  ]
+}

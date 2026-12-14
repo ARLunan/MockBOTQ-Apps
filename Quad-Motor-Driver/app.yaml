@@ -1,0 +1,5 @@
+name: Test Quad Motor Driver
+description: Example to drive 4 motors movong Robot PWM Speed 100/255 forward & backwards and controlled by the microcontroller.
+ports: []
+bricks: []
+icon: 🔴

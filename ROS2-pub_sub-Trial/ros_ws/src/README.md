@@ -1,0 +1,24 @@
+# ros_ws/src  (Linux / MPU side)
+
+ROS 2 package `ventuno_str_demo`: node `stm_sub` subscribes to /stm_sub
+(std_msgs/Int32) published by the STM32H5 sketch in the q_ros_str repo.
+
+## Build and run
+    source /opt/ros/lyrical/setup.bash
+    cd <this folder>/ros_ws
+    colcon build --packages-select ventuno_str_demo
+    source install/setup.bash
+    ros2 launch ventuno_str_demo bridge.launch.py
+
+## Check
+    ros2 topic list
+    ros2 topic echo /stm_sub
+
+## Launch files
+- `bridge.launch.py`   : arduino_proxy, then stm_sub after `delay` seconds (default 2.0)
+- `stm_sub.launch.py`  : stm_sub only (use when arduino_proxy is already running)
+
+## VS Code (Remote-SSH)
+Open `ROS2-pub_sub-Trial.code-workspace`, then Terminal > Run Task. Tasks are in
+`.vscode/tasks.json`. To debug: run "ROS: debug stm_sub", then F5 on
+"Attach to stm_sub". Needs `pip install --break-system-packages debugpy`.
