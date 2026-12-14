@@ -36,18 +36,34 @@ if [ "$FLASH" -eq 1 ]; then
     && arduino-cli upload  --profile default . )
 fi
 
+SOCK=/var/run/arduino-router.sock
+if [ -S "$SOCK" ] && [ ! -w "$SOCK" ]; then
+  echo "!! no permission on $SOCK. Run once: sudo usermod -aG arduino-router $USER" >&2
+  echo "!! then log out and back in (or reconnect VS Code Remote-SSH)." >&2
+fi
 if ! systemctl is-active --quiet arduino-router 2>/dev/null; then
   echo "!! arduino-router.service is not active; the MCU topics will not appear" >&2
 fi
 
-# ---- 2. MPU: build and launch ROS 2 ----
+# ---- 2. MPU: proxy package + Python deps, build, launch ROS 2 ----
+# arduino_proxy lives in the arduino_router_ros package (not part of ROS 2 itself)
+PROXY_SRC="$HERE/ros_ws/src/arduino_router_ros"
+if [ ! -d "$PROXY_SRC" ]; then
+  echo ">> cloning arduino_router_ros into ros_ws/src"
+  git clone https://github.com/arduino/arduino_router_ros.git "$PROXY_SRC"
+fi
+if ! python3 -c "import msgpack, watchdog, numpy; from arduino.router_bridge import Bridge" 2>/dev/null; then
+  echo ">> installing Python deps for arduino_proxy"
+  pip install --break-system-packages msgpack watchdog numpy arduino-router-bridge
+fi
+
 # ROS setup scripts reference unset variables, so relax -u while sourcing
 set +u
 # shellcheck disable=SC1090
 source "$ROS_SETUP"
 if [ "$BUILD" -eq 1 ]; then
   echo ">> colcon build"
-  ( cd "$HERE/ros_ws" && colcon build --packages-select ventuno_str_demo --symlink-install )
+  ( cd "$HERE/ros_ws" && colcon build --packages-select arduino_router_ros ventuno_str_demo --symlink-install )
 fi
 # shellcheck disable=SC1091
 source "$HERE/ros_ws/install/setup.bash"

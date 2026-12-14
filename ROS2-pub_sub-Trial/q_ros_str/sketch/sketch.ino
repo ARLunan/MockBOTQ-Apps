@@ -3,7 +3,10 @@
 // Publishes an Int32 on /stm_sub: starts at 10, +1 every second.
 // LED_BUILTIN is ON for even numbers and OFF for odd numbers.
 //
-// Modeled on examples/int_pub of Arduino_RouterBridge_ROS.
+// Modeled on examples/int_pub of Arduino_RouterBridge_ROS. The node is
+// created inside loop() (static) AFTER the ROS 2 proxy is available,
+// because creating the publisher registers the topic through the proxy.
+//
 // Linux side must be running:  ros2 run arduino_router_ros arduino_proxy
 
 #include <Arduino_RouterBridge_ROS.h>

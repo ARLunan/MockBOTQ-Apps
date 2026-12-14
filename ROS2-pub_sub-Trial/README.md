@@ -1,16 +1,54 @@
 # ROS2-pub_sub-Trial
 
-Trial of the Arduino_RouterBridge_ROS pub/sub link on VENTUNO Q.
+Arduino VENTUNO Q pub/sub trial. The STM32H5 MCU publishes an Int32 on
+`/stm_sub` (starts at 10, +1 per second, LED_BUILTIN on for even numbers).
+A ROS 2 node on the Linux side (`stm_sub`) subscribes to it.
 
 | Folder | Runs on | What it is |
 |---|---|---|
-| `q_ros_str/` | STM32H5 (MCU) | Sketch: publishes Int32 on `/stm_sub` (10, 11, ...), LED on for even |
+| `q_ros_str/` | STM32H5 (MCU) | Arduino sketch built with arduino-cli |
 | `ros_ws/` | Linux (MPU) | colcon workspace; package `ventuno_str_demo` in `ros_ws/src/` |
 
-The two sides are linked only at runtime by the topic `/stm_sub`.
-Open `ROS2-pub_sub-Trial.code-workspace` in VS Code (Remote-SSH).
-Build/run instructions: see each folder's README.
+The two sides are linked only at runtime by the topic `/stm_sub`, carried by
+`arduino-router` (system service) and the `arduino_proxy` ROS 2 node from the
+`arduino_router_ros` package.
 
-## One-command start
-    ./run.sh                # flash MCU, build, launch
-    ./run.sh --skip-flash   # MCU already programmed
+## First-time setup on the board
+1. Let your user talk to the router socket (once, then log out and back in):
+
+       sudo usermod -aG arduino-router $USER
+
+2. ROS 2 sourced (default path in run.sh: /opt/ros/lyrical/setup.bash).
+3. `./run.sh` does the rest: clones the Arduino_RouterBridge_ROS library and the
+   arduino_router_ros package, installs their Python deps, compiles and uploads
+   the sketch, builds the ROS packages, and launches.
+
+## Everyday use
+    ./run.sh                 # flash MCU + build + launch
+    ./run.sh --skip-flash    # MCU already programmed
+    ./run.sh --skip-build    # skip colcon
+    DELAY=5.0 ./run.sh       # seconds between arduino_proxy and stm_sub
+
+Check it from another terminal:
+
+    source /opt/ros/lyrical/setup.bash
+    ros2 topic list          # shows /stm_sub
+    ros2 topic echo /stm_sub # 10, 11, 12, ...
+
+## Troubleshooting
+- `Failed to connect to arduino-router.service` / `Permission denied` on
+  /var/run/arduino-router.sock: do step 1 above, then start a new login session.
+- `arduino_router_ros` package not found: run `./run.sh` (it clones and builds it).
+- Upload prints `Translation from khz to adapter speed not implemented`: seen
+  during a working upload; the sketch still ran. Judge by whether /stm_sub appears.
+- Upload says `sketch.ino.elf-zsk.bin does not exist`: the compile failed;
+  fix the compile first. Use `arduino-cli compile ... && arduino-cli upload ...`.
+- `profile forces version` warnings: keep the versions in sketch.yaml equal to
+  the ones the zephyr platform asks for.
+
+## Notes
+- Library and proxy are work in progress; their READMEs list ROS 2 Jazzy.
+  This project was verified running on the VENTUNO Q with Lyrical sourced.
+- Git: the root .gitignore (or the nested ones) must ignore
+  `ros_ws/build|install|log`, `ros_ws/src/arduino_router_ros/` and
+  `q_ros_str/libs/Arduino_RouterBridge_ROS/`.

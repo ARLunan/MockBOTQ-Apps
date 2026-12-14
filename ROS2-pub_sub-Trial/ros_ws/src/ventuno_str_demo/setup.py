@@ -22,7 +22,6 @@ setup(
     maintainer_email='you@example.com',
     description='Int32 stm_sub demo for VENTUNO Q via Arduino_RouterBridge_ROS',
     license='Apache-2.0',
-    tests_require=['pytest'],
     entry_points={
         'console_scripts': [
             'stm_sub = ventuno_str_demo.stm_sub:main',
