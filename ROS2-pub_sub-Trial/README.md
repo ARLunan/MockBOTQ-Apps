@@ -19,9 +19,12 @@ The two sides are linked only at runtime by the topic `/stm_sub`, carried by
        sudo usermod -aG arduino-router $USER
 
 2. ROS 2 sourced (default path in run.sh: /opt/ros/lyrical/setup.bash).
-3. `./run.sh` does the rest: clones the Arduino_RouterBridge_ROS library and the
-   arduino_router_ros package, installs their Python deps, compiles and uploads
-   the sketch, builds the ROS packages, and launches.
+3. Optional but recommended: build `arduino_router_ros` once in a workspace you
+   already source (see ros_ws/src/README.md). If it is not found, `./run.sh`
+   clones a private copy into this project.
+4. `./run.sh` does the rest: clones the Arduino_RouterBridge_ROS library, installs
+   the proxy's Python deps, compiles and uploads the sketch, builds the ROS
+   package, and launches.
 
 ## Everyday use
     ./run.sh                 # flash MCU + build + launch
@@ -38,7 +41,7 @@ Check it from another terminal:
 ## Troubleshooting
 - `Failed to connect to arduino-router.service` / `Permission denied` on
   /var/run/arduino-router.sock: do step 1 above, then start a new login session.
-- `arduino_router_ros` package not found: run `./run.sh` (it clones and builds it).
+- `arduino_router_ros` package not found: build it once (see ros_ws/src/README.md) or run `./run.sh`, which clones a private copy.
 - Upload prints `Translation from khz to adapter speed not implemented`: seen
   during a working upload; the sketch still ran. Judge by whether /stm_sub appears.
 - Upload says `sketch.ino.elf-zsk.bin does not exist`: the compile failed;

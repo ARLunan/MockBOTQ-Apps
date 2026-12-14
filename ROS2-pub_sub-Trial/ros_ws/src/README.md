@@ -6,7 +6,7 @@ ROS 2 package `ventuno_str_demo`: node `stm_sub` subscribes to /stm_sub
 ## Build and run
     source /opt/ros/lyrical/setup.bash
     cd <this folder>/ros_ws
-    colcon build --packages-select arduino_router_ros ventuno_str_demo
+    colcon build --packages-select ventuno_str_demo
     source install/setup.bash
     ros2 launch ventuno_str_demo bridge.launch.py
 
@@ -24,6 +24,13 @@ Open `ROS2-pub_sub-Trial.code-workspace`, then Terminal > Run Task. Tasks are in
 "Attach to stm_sub". Needs `pip install --break-system-packages debugpy`.
 
 ## arduino_router_ros (provides arduino_proxy)
-Not installed with ROS 2. run.sh clones it into this folder (it is gitignored here):
-    git clone https://github.com/arduino/arduino_router_ros.git
+This package needs `arduino_router_ros` built and sourced in your environment.
+Recommended: build it once in a workspace you source from ~/.bashrc:
+
+    cd ~/ros_ws/src && git clone https://github.com/arduino/arduino_router_ros.git
     pip install --break-system-packages msgpack watchdog numpy arduino-router-bridge
+    cd ~/ros_ws && colcon build --packages-select arduino_router_ros --symlink-install
+    ros2 pkg prefix arduino_router_ros     # prints a path when it is found
+
+If it is not found, `./run.sh` clones a private copy into `ros_ws/src/arduino_router_ros`
+(gitignored) and builds it with this package.
