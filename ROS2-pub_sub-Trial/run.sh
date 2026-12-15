@@ -71,6 +71,14 @@ if ! python3 -c "import msgpack, watchdog, numpy; from arduino.router_bridge imp
   pip install --break-system-packages msgpack watchdog numpy arduino-router-bridge
 fi
 
+# An old arduino_router_ros (before QoS support) rejects every topic registration
+# from the MCU library, so nothing is ever published. Warn early.
+PROXY_PY="$(python3 -c 'import arduino_router_ros.arduino_proxy as m; print(m.__file__)' 2>/dev/null || true)"
+if [ -n "$PROXY_PY" ] && ! grep -q "qos_map" "$PROXY_PY"; then
+  echo "!! installed arduino_router_ros looks too old (no qos_map in register_topic)." >&2
+  echo "!! update it: git -C <its src folder> pull, then colcon build --packages-select arduino_router_ros" >&2
+fi
+
 if [ "$BUILD" -eq 1 ]; then
   echo ">> colcon build ($PKGS)"
   ( cd "$HERE/ros_ws" && colcon build --packages-select $PKGS --symlink-install )

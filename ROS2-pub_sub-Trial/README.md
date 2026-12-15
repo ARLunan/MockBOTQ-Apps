@@ -38,7 +38,19 @@ Check it from another terminal:
     ros2 topic list          # shows /stm_sub
     ros2 topic echo /stm_sub # 10, 11, 12, ...
 
+## LED status (sketch)
+- fast blink: waiting for arduino_proxy
+- 3 quick flashes, pause: proxy reachable but topic registration failed (retrying)
+- 1 s on / 1 s off: running; on = even number
+
 ## Troubleshooting
+- 3 flashes forever: check the proxy is current. In `arduino_proxy.py`,
+  `register_topic` must take `qos_map` (4 arguments). An older arduino_router_ros
+  rejects the MCU's registration. Update it (`git pull`) and rebuild, then restart.
+- If you restart the proxy, reset the MCU too (re-flash or power-cycle); the
+  library does not re-register by itself.
+- The sketch's node must stay `static` (as in the library examples): ros2ino::Node
+  leaves its slot arrays uninitialized, so a heap-allocated node cannot register.
 - `Failed to connect to arduino-router.service` / `Permission denied` on
   /var/run/arduino-router.sock: do step 1 above, then start a new login session.
 - `arduino_router_ros` package not found: build it once (see ros_ws/src/README.md) or run `./run.sh`, which clones a private copy.

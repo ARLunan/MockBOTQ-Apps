@@ -3,11 +3,18 @@
 // Publishes an Int32 on /stm_sub: starts at 10, +1 every second.
 // LED_BUILTIN is ON for even numbers and OFF for odd numbers.
 //
-// Modeled on examples/int_pub of Arduino_RouterBridge_ROS. The node is
-// created inside loop() (static) AFTER the ROS 2 proxy is available,
-// because creating the publisher registers the topic through the proxy.
+// LED status (so you can tell what the MCU is doing without a serial monitor):
+//   fast blink (5 Hz)        waiting for arduino_proxy on the Linux side
+//   3 quick flashes, pause   proxy reachable but topic registration FAILED; retrying
+//   1 s on / 1 s off         running: publishing 10, 11, 12, ... (on = even)
+//
+// Modeled on examples/int_pub of Arduino_RouterBridge_ROS.
+// IMPORTANT: the node must be a *static* object (as in the library examples).
+// ros2ino::Node leaves its internal publisher/subscriber slot arrays
+// uninitialized, so it relies on static storage being zero-initialized.
 //
 // Linux side must be running:  ros2 run arduino_router_ros arduino_proxy
+// If you restart the proxy, reset the MCU too (re-flash or power-cycle).
 
 #include <Arduino_RouterBridge_ROS.h>
 
@@ -21,7 +28,7 @@ void publishNumber(std_msgs::msg::Int32 *val, void *arg) {
   static int32_t cnt = START_VALUE;
 
   val->data = cnt;
-  digitalWrite(LED_BUILTIN, (cnt % 2 == 0) ? HIGH : LOW);  // even = on (flip if LED is active-low)
+  digitalWrite(LED_BUILTIN, (cnt % 2 == 0) ? HIGH : LOW);  // even = on
 
   Serial.print("stm_sub: ");
   Serial.println(cnt);
@@ -31,33 +38,66 @@ void publishNumber(std_msgs::msg::Int32 *val, void *arg) {
 
 class StmPub : public ros2ino::Node {
 public:
-  StmPub() : Node("stm_node") {
-    ros2ino::Publisher<std_msgs::msg::Int32> *publisher_ =
-        this->create_publisher<std_msgs::msg::Int32>("/stm_sub");
+  StmPub() : Node("stm_node") {}
+
+  // Registers the publisher and the publish timer through the proxy.
+  // Safe to call again until it succeeds (a failed attempt is not stored).
+  bool begin() {
+    if (publisher_ != nullptr) return true;
+    publisher_ = this->create_publisher<std_msgs::msg::Int32>("/stm_sub");
+    if (publisher_ == nullptr) return false;
     this->create_wall_timer(PUBLISH_INTERVAL_MS,
                             (ros2ino::CallBack)publishNumber,
                             nullptr, publisher_);
+    return true;
   }
+
+private:
+  ros2ino::Publisher<std_msgs::msg::Int32> *publisher_ = nullptr;
 };
+
+static void flashLed(int times) {
+  for (int i = 0; i < times; i++) {
+    digitalWrite(LED_BUILTIN, HIGH);
+    delay(120);
+    digitalWrite(LED_BUILTIN, LOW);
+    delay(180);
+  }
+}
+
+// Fast blink until the proxy answers
+static void waitForProxy() {
+  static bool on = false;
+  while (!ros2ino::available()) {
+    on = !on;
+    digitalWrite(LED_BUILTIN, on ? HIGH : LOW);
+    Serial.println("No ROS 2 proxy available");
+    delay(200);
+  }
+  digitalWrite(LED_BUILTIN, LOW);
+}
 
 void setup() {
   Bridge.begin();
   Serial.begin(115200);
   pinMode(LED_BUILTIN, OUTPUT);
-
-  while (!ros2ino::available()) {
-    Serial.println("No ROS 2 proxy available");
-    delay(1000);
-  }
+  waitForProxy();
 }
 
 void loop() {
-  static StmPub node;
-  ros2ino::spin(&node);   // runs the publish timer
+  static StmPub node;          // static: zero-initialized, as the library requires
+  static bool registered = false;
 
-  static unsigned long last_status = 0;
-  if (millis() - last_status > 5000) {
-    Serial.println("stm_pub running");
-    last_status = millis();
+  if (!registered) {
+    registered = node.begin();
+    if (!registered) {
+      Serial.println("Topic registration failed; retrying");
+      flashLed(3);
+      delay(1500);
+      return;
+    }
+    Serial.println("Publisher /stm_sub registered");
   }
+
+  ros2ino::spin(&node);        // runs the publish timer
 }
