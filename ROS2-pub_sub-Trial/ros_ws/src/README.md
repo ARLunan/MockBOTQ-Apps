@@ -15,15 +15,15 @@ ROS 2 package `ventuno_str_demo`: node `stm_sub` subscribes to /stm_sub
     ros2 topic echo /stm_sub
 
 ## Launch files
-- `bridge.launch.py`   : arduino_proxy, then stm_sub after `delay` seconds (default 2.0)
-- `stm_sub.launch.py`  : stm_sub only (use when arduino_proxy is already running)
+- `bridge.launch.py`   : arduino\_proxy, then stm_sub after `delay` seconds (default 2.0)
+- `stm_sub.launch.py`  : stm\_sub only (use when arduino\_proxy is already running)
 
 ## VS Code (Remote-SSH)
 Open `ROS2-pub_sub-Trial.code-workspace`, then Terminal > Run Task. Tasks are in
 `.vscode/tasks.json`. To debug: run "ROS: debug stm_sub", then F5 on
-"Attach to stm_sub". Needs `pip install --break-system-packages debugpy`.
+"Attach to stm\_sub". Needs `pip install --break-system-packages debugpy`.
 
-## arduino_router_ros (provides arduino_proxy)
+## arduino\_router\_ros (provides arduino_proxy)
 This package needs `arduino_router_ros` built and sourced in your environment.
 Recommended: build it once in a workspace you source from ~/.bashrc:
 
