@@ -1,4 +1,7 @@
-**Test Trials of Arduino Apps using MPU Python/MCU Sketch sample Apps progressing from simple: Blink LED, Motor Driver, to ROS2 pub_sub. **
+**Test Trials of Arduino Apps using MPU Python/MCU Sketch sample Apps progressing from simple: Blink LED, Motor Driver, to ROS2 pub_sub.**
+
+**To use any ROS2 Packages, ensure that "arduino\_router\_ros" dependency is installed**
+Build **arduino_router_ros** once in a workspace you already source such as ~/ros_ws (see ros_ws/src/README.md). If it is not found, ./run.sh clones a private copy into this project.
 
 **Tips**  
 Get FQBN $ arduino-cli core list  
